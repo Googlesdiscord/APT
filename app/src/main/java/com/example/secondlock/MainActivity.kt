@@ -2,12 +2,14 @@ package com.example.secondlock
 
 import android.os.Bundle
 import android.text.Editable
-import android.text.InputFilter
 import android.text.TextWatcher
+import android.text.method.HideReturnsTransformationMethod
+import android.text.method.PasswordTransformationMethod
 import android.widget.Button
 import android.widget.EditText
 import android.widget.Switch
 import android.widget.ImageButton
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.ComponentActivity
@@ -17,25 +19,24 @@ import android.os.PowerManager
 import android.provider.Settings
 import android.os.Build
 import android.content.ComponentName
-import android.widget.TextView
+import android.content.pm.PackageManager
+import android.media.AudioAttributes
+import android.media.AudioManager
+import android.speech.tts.TextToSpeech
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.activity.result.contract.ActivityResultContracts
-import android.content.pm.PackageManager
-import android.speech.tts.TextToSpeech
-import android.media.AudioAttributes
-import android.media.AudioManager
 
 class MainActivity : ComponentActivity() {
     private lateinit var tvStatus: TextView
     private var tts: TextToSpeech? = null
     private var hasAudioFocus = false
-    // Runtime request for notifications on Android 13+ to allow the persistent watcher notification
+    private var passwordVisible = false
+
     private val notificationPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             Toast.makeText(this, if (granted) "Notifications allowed" else "Notifications denied", Toast.LENGTH_SHORT).show()
             updateStatusBanner()
-            // If enabled and permission just granted, ensure service is running
             if (Prefs.isLockEnabled(this)) toggleWatcherService(true)
         }
 
@@ -71,7 +72,8 @@ class MainActivity : ComponentActivity() {
         val etConfirm: EditText = findViewById(R.id.etConfirm)
         val btnSave: Button = findViewById(R.id.btnSave)
         val switchEnable: Switch = findViewById(R.id.switchEnable)
-        val btnCheck: ImageButton = findViewById(R.id.btnCheck)
+        val btnTogglePassword: ImageButton = findViewById(R.id.btnTogglePassword)
+        val tvSupport: TextView = findViewById(R.id.tvSupport)
         tvStatus = findViewById(R.id.tvStatus)
 
         // Init TTS
@@ -90,15 +92,6 @@ class MainActivity : ComponentActivity() {
             }
         } catch (_: Exception) {}
 
-        // Limit to 4 characters
-        val filters = arrayOf(InputFilter.LengthFilter(4))
-        etNew.filters = filters
-        etConfirm.filters = filters
-
-        // Pre-fill current password to guide user (optional: keep empty for security)
-        // etNew.setText("")
-        // etConfirm.setText("")
-
         // Load saved state
         switchEnable.isChecked = Prefs.isLockEnabled(this)
 
@@ -106,27 +99,41 @@ class MainActivity : ComponentActivity() {
             Prefs.setLockEnabled(this, isChecked)
             Toast.makeText(
                 this,
-                if (isChecked) "Second Lock Enabled" else "Second Lock Disabled",
+                if (isChecked) "Better Lock Enabled" else "Better Lock Disabled",
                 Toast.LENGTH_SHORT
             ).show()
             updateStatusBanner()
             toggleWatcherService(isChecked)
+            checkAndRequestPermissions()
+        }
+
+        // Toggle password visibility
+        btnTogglePassword.setOnClickListener {
+            passwordVisible = !passwordVisible
+            val transformation = if (passwordVisible) {
+                HideReturnsTransformationMethod.getInstance()
+            } else {
+                PasswordTransformationMethod.getInstance()
+            }
+            etNew.transformationMethod = transformation
+            etConfirm.transformationMethod = transformation
+            btnTogglePassword.setImageResource(
+                if (passwordVisible) R.drawable.ic_eye_off else R.drawable.ic_eye
+            )
+            etNew.setSelection(etNew.text?.length ?: 0)
+            etConfirm.setSelection(etConfirm.text?.length ?: 0)
         }
 
         btnSave.setOnClickListener {
             val newPass = etNew.text?.toString()?.trim() ?: ""
             val confirmPass = etConfirm.text?.toString()?.trim() ?: ""
 
-            if (newPass.length != 4 || confirmPass.length != 4) {
-                Toast.makeText(this, "Password must be exactly 4 digits", Toast.LENGTH_SHORT).show()
+            if (newPass.length < 4) {
+                Toast.makeText(this, "Password must be at least 4 characters", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             if (newPass != confirmPass) {
                 Toast.makeText(this, "Passwords do not match", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-            if (!newPass.all { it.isDigit() }) {
-                Toast.makeText(this, "Password must contain only digits", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
@@ -136,7 +143,6 @@ class MainActivity : ComponentActivity() {
             etConfirm.text?.clear()
         }
 
-        // Optional: clean confirm when new changes
         etNew.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
@@ -145,55 +151,13 @@ class MainActivity : ComponentActivity() {
             override fun afterTextChanged(s: Editable?) {}
         })
 
-        // Check requirements: battery optimization whitelist and receiver state
-        btnCheck.setOnClickListener {
-            var missing = false
-
-            // Notifications (Android 13+ requires runtime permission + channel enabled)
-            var notifEnabled = NotificationManagerCompat.from(this).areNotificationsEnabled()
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                val hasPerm = checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-                if (!hasPerm) {
-                    missing = true
-                    notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-                }
-            }
-            if (!notifEnabled) {
-                missing = true
-                try {
-                    val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
-                        putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
-                        putExtra("app_package", packageName)
-                        putExtra("app_uid", applicationInfo.uid)
-                    }
-                    startActivity(intent)
-                } catch (_: Exception) {
-                    val details = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                        data = Uri.parse("package:$packageName")
-                    }
-                    startActivity(details)
-                }
-            }
-
-            // Camera permission (for intruder selfie)
-            val hasCamera = checkSelfPermission(android.Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
-            if (!hasCamera) {
-                missing = true
-                cameraPermissionLauncher.launch(android.Manifest.permission.CAMERA)
-            }
-
-            if (!missing) {
-                speak("All permissions are granted")
-                Toast.makeText(this, "All permissions are granted", Toast.LENGTH_SHORT).show()
-            } else {
-                Toast.makeText(this, "Guiding to grant required permissions…", Toast.LENGTH_SHORT).show()
-            }
-            updateStatusBanner()
+        // Support link -> Instagram
+        tvSupport.setOnClickListener {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://instagram.com/onlyifyoubemygf"))
+            startActivity(intent)
         }
 
-        // Initial banner state
         updateStatusBanner()
-        // Ensure watcher service reflects saved state
         toggleWatcherService(Prefs.isLockEnabled(this))
     }
 
@@ -210,13 +174,36 @@ class MainActivity : ComponentActivity() {
 
     private fun updateStatusBanner() {
         val lockEnabled = Prefs.isLockEnabled(this)
-        val notifOk = NotificationManagerCompat.from(this).areNotificationsEnabled()
-        val text = buildString {
-            append(if (lockEnabled) "Lock: Enabled" else "Lock: Disabled")
-            append("  |  ")
-            append(if (notifOk) "Notif: OK" else "Notif: Missing")
+        tvStatus.text = if (lockEnabled) "On" else "Off"
+    }
+
+    private fun checkAndRequestPermissions() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val hasPerm = checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+            if (!hasPerm) {
+                notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            }
         }
-        tvStatus.text = text
+        val notifOk = NotificationManagerCompat.from(this).areNotificationsEnabled()
+        if (!notifOk) {
+            try {
+                val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                    putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                    putExtra("app_package", packageName)
+                    putExtra("app_uid", applicationInfo.uid)
+                }
+                startActivity(intent)
+            } catch (_: Exception) {
+                val details = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = Uri.parse("package:$packageName")
+                }
+                startActivity(details)
+            }
+        }
+        val hasCamera = checkSelfPermission(android.Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+        if (!hasCamera) {
+            cameraPermissionLauncher.launch(android.Manifest.permission.CAMERA)
+        }
     }
 
     private fun speak(text: String) {
@@ -230,7 +217,6 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun openAutostartSettings(): Boolean {
-        // Try a list of known MIUI autostart/permission components
         val candidates = listOf(
             ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"),
             ComponentName("com.miui.securitycenter", "com.miui.permcenter.permissions.PermissionsEditorActivity"),
