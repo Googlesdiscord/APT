@@ -4,156 +4,227 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/lock_bg"
+    android:fillViewport="true"
     tools:context=".MainActivity">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="24dp">
 
-        <!-- Status banner -->
-        <TextView
-            android:id="@+id/tvStatus"
+        <!-- Header -->
+        <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="12dp"
-            android:textSize="14sp"
-            android:textColor="@color/lock_text_primary"
-            android:background="#14202A"
-            android:text="Status"
-            android:layout_marginBottom="16dp"/>
+            android:layout_marginBottom="24dp">
 
-        <!-- Feature cards row -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="SECURITY"
+                    android:textColor="@color/lock_key_tint"
+                    android:textSize="13sp"
+                    android:letterSpacing="0.3"
+                    android:fontFamily="sans-serif-medium" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Better Lock"
+                    android:textColor="@color/lock_text_primary"
+                    android:textSize="26sp"
+                    android:textStyle="bold"
+                    android:fontFamily="sans-serif-black"
+                    android:layout_marginTop="2dp" />
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:src="@drawable/main_icon_shield"
+                android:background="@drawable/shield_glow_bg"
+                android:padding="8dp" />
+        </RelativeLayout>
+
+        <!-- Better lock toggle card -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:weightSum="2"
-            android:gravity="center">
+            android:gravity="center_vertical"
+            android:background="@drawable/toggle_card_bg"
+            android:padding="16dp"
+            android:layout_marginBottom="24dp">
 
-            <!-- Permissions card -->
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:src="@drawable/main_icon_lock"
+                android:background="@drawable/lock_icon_circle_bg"
+                android:padding="8dp"
+                android:layout_marginEnd="12dp" />
+
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:orientation="vertical"
-                android:padding="12dp"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/main_card_bg">
-
-                <ImageView
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:src="@drawable/main_icon_lock"
-                    android:tint="@color/lock_key_tint"
-                    android:paddingBottom="4dp"/>
+                android:orientation="vertical">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Permissions"
-                    android:textColor="@color/lock_text_secondary"
-                    android:textSize="12sp"/>
+                    android:text="Better lock"
+                    android:textColor="@color/lock_text_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
 
-                <ImageButton
-                    android:id="@+id/btnCheck"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="8dp"
-                    android:background="@drawable/main_button_bg"
-                    android:contentDescription="Check permissions"
-                    android:scaleType="center"
-                    android:src="@drawable/main_icon_lock"
-                    android:tint="@color/lock_key_tint"/>
+                <TextView
+                    android:id="@+id/tvStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Off"
+                    android:textColor="@color/lock_text_secondary"
+                    android:textSize="13sp" />
             </LinearLayout>
 
-            <!-- Enable/Disable card -->
-            <LinearLayout
-                android:layout_width="0dp"
+            <Switch
+                android:id="@+id/switchEnable"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:padding="12dp"
-                android:layout_marginStart="8dp"
-                android:background="@drawable/main_card_bg">
-
-                <ImageView
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:src="@drawable/main_icon_shield"
-                    android:tint="@color/lock_key_tint"
-                    android:paddingBottom="4dp"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Second Lock"
-                    android:textColor="@color/lock_text_secondary"
-                    android:textSize="12sp"/>
-
-                <Switch
-                    android:id="@+id/switchEnable"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text=""
-                    android:layout_marginTop="8dp"/>
-            </LinearLayout>
+                android:thumbTint="@color/lock_text_secondary"
+                android:trackTint="#1A2A3A" />
         </LinearLayout>
 
-        <!-- Password card -->
+        <!-- SET NEW PASSWORD card -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="12dp"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/main_card_bg">
+            android:background="@drawable/main_card_bg"
+            android:padding="20dp"
+            android:layout_marginBottom="24dp">
 
+            <!-- Card header row -->
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="SET NEW PASSWORD"
+                    android:textColor="@color/lock_key_tint"
+                    android:textSize="14sp"
+                    android:letterSpacing="0.15"
+                    android:fontFamily="sans-serif-medium"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerVertical="true" />
+
+                <ImageButton
+                    android:id="@+id/btnTogglePassword"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:background="@android:color/transparent"
+                    android:src="@drawable/ic_eye"
+                    android:contentDescription="Toggle password visibility"
+                    android:scaleType="centerInside" />
+            </RelativeLayout>
+
+            <!-- New password -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="🔑 Change PIN"
-                android:textColor="@color/lock_text_primary"
-                android:textSize="14sp"
-                android:paddingBottom="8dp"/>
+                android:text="New password"
+                android:textColor="@color/lock_text_secondary"
+                android:textSize="12sp"
+                android:layout_marginBottom="4dp" />
 
             <EditText
                 android:id="@+id/etNew"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="New PIN (4 digits)"
-                android:inputType="numberPassword"
-                android:maxLength="4"
-                android:ems="4"
+                android:layout_height="48dp"
+                android:hint=""
+                android:inputType="textPassword"
                 android:textColor="@color/lock_text_primary"
                 android:textColorHint="@color/lock_text_secondary"
-                android:backgroundTint="@color/lock_key_tint"
-                android:importantForAutofill="no"/>
+                android:background="@drawable/password_input_bg"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:textSize="16sp"
+                android:importantForAutofill="no"
+                android:layout_marginBottom="16dp" />
+
+            <!-- Confirm password -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Confirm password"
+                android:textColor="@color/lock_text_secondary"
+                android:textSize="12sp"
+                android:layout_marginBottom="4dp" />
 
             <EditText
                 android:id="@+id/etConfirm"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="Confirm PIN (4 digits)"
-                android:inputType="numberPassword"
-                android:maxLength="4"
-                android:ems="4"
+                android:layout_height="48dp"
+                android:hint=""
+                android:inputType="textPassword"
                 android:textColor="@color/lock_text_primary"
                 android:textColorHint="@color/lock_text_secondary"
-                android:backgroundTint="@color/lock_key_tint"
+                android:background="@drawable/password_input_bg"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:textSize="16sp"
                 android:importantForAutofill="no"
-                android:layout_marginTop="8dp"/>
+                android:layout_marginBottom="20dp" />
 
+            <!-- Save password button -->
             <Button
                 android:id="@+id/btnSave"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Save"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/main_button_bg"
-                android:textColor="@color/lock_key_tint"/>
+                android:layout_height="52dp"
+                android:text="\u2713  SAVE PASSWORD"
+                android:textColor="@color/lock_text_secondary"
+                android:textSize="14sp"
+                android:letterSpacing="0.1"
+                android:background="@drawable/save_button_bg"
+                android:fontFamily="sans-serif-medium"
+                android:textAllCaps="true" />
         </LinearLayout>
+
+        <!-- Spacer to push support link toward bottom -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <!-- Click for support -->
+        <TextView
+            android:id="@+id/tvSupport"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="CLICK FOR SUPPORT"
+            android:textColor="@color/lock_key_tint"
+            android:textSize="13sp"
+            android:letterSpacing="0.25"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:padding="16dp"
+            android:clickable="true"
+            android:focusable="true" />
 
     </LinearLayout>
 </ScrollView>
