@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.secondlock"
+    namespace = "com.better.lock"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.secondlock"
+        applicationId = "com.better.lock"
         minSdk = 24
         targetSdk = 36
         versionCode = 1

@@ -13,5 +13,9 @@
 .externalNativeBuild
 .cxx
 local.properties
+/app/release/
+*.apk
+*.keystore
+*.jks
 
 version control/

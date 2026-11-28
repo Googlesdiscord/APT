@@ -6,17 +6,24 @@
         <item name="android:layout_columnWeight">1</item>
         <item name="android:layout_rowWeight">1</item>
         <item name="android:background">@android:color/transparent</item>
-        <item name="android:textColor">@color/lock_key_tint</item>
-        <item name="android:textSize">40sp</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:fontFamily">sans-serif-black</item>
-        <item name="android:textAllCaps">false</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
         <item name="android:gravity">center</item>
-        <!-- 3D-like text via shadow -->
-        <item name="android:shadowColor">#80000000</item>
-        <item name="android:shadowDx">0.0</item>
-        <item name="android:shadowDy">2.0</item>
-        <item name="android:shadowRadius">4.0</item>
-        <item name="android:stateListAnimator">@null</item>
+        <item name="android:textColor">@color/lock_key_tint</item>
+        <item name="android:textSize">@dimen/lock_key_text_size</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">30sp</item>
+        <item name="android:autoSizeMaxTextSize">52sp</item>
+        <item name="android:autoSizeStepGranularity">2sp</item>
+    </style>
+
+    <style name="LockKeySpacer">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:layout_columnWeight">1</item>
+        <item name="android:layout_rowWeight">1</item>
     </style>
 </resources>

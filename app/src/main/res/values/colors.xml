@@ -8,12 +8,20 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- Lock screen palette -->
-    <color name="lock_bg">#0B1219</color>
-    <color name="lock_card">#121C26</color>
-    <color name="lock_text_primary">#EFFFFF</color>
-    <color name="lock_text_secondary">#7FA4B5</color>
-    <color name="lock_key_idle">#182635</color>
-    <color name="lock_key_tint">#6BD0FF</color>
-    <color name="lock_key_ripple">#33FFFFFF</color>
+    <!-- Better Lock cyber palette -->
+    <color name="lock_bg">#010810</color>
+    <color name="lock_screen_bg">#0B1117</color>
+    <color name="lock_clock_text">#FFFFFF</color>
+    <color name="lock_date_text">#8A9BA8</color>
+    <color name="lock_pin_dot_filled">#FFFFFF</color>
+    <color name="lock_pin_dot_empty">#3D4F5C</color>
+    <color name="lock_card">#0A1522</color>
+    <color name="lock_text_primary">#FFFFFF</color>
+    <color name="lock_text_secondary">#6B7A8C</color>
+    <color name="lock_text_muted">#4B5563</color>
+    <color name="lock_accent">#00A3FF</color>
+    <color name="lock_accent_dim">#5500A3FF</color>
+    <color name="lock_key_idle">#050A12</color>
+    <color name="lock_key_tint">#87CEFA</color>
+    <color name="lock_key_ripple">#3300A3FF</color>
 </resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="lock_clock_text_size">60sp</dimen>
+    <dimen name="lock_date_text_size">15sp</dimen>
+    <dimen name="lock_pin_dot_size">11dp</dimen>
+    <dimen name="lock_key_text_size">46sp</dimen>
+</resources>
