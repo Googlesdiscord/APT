@@ -29,6 +29,7 @@ class LockReceiver : BroadcastReceiver() {
     }
 
     private fun ensureWatcherService(context: Context) {
+        if (!Prefs.isLockEnabled(context) || !PermissionsHelper.allGranted(context)) return
         val service = Intent(context, LockWatcherService::class.java)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             context.startForegroundService(service)

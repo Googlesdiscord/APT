@@ -2,6 +2,12 @@ package com.better.lock
 
 import android.annotation.SuppressLint
 import android.content.ContentValues
+import android.content.res.ColorStateList
+import android.graphics.Typeface
+import android.graphics.LinearGradient
+import android.graphics.Shader
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.Manifest
@@ -17,6 +23,7 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.view.View
 import android.view.WindowManager
+import android.widget.GridLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -28,10 +35,16 @@ import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.main.apt.R
+import com.main.apt.ui.AppPalette
+import com.main.apt.ui.AppThemePreferences
+import com.main.apt.ui.resolveAppPalette
+import androidx.compose.ui.graphics.toArgb
 import android.view.animation.AnimationUtils
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -49,6 +62,8 @@ class LockActivity : ComponentActivity(), View.OnClickListener {
     private var imageCapture: ImageCapture? = null
     private var lastEscapeHandledAt = 0L
     private var secretStep = 0
+    private lateinit var lockPalette: AppPalette
+    private var lockTypeface: Typeface? = null
 
     private val requestCameraPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -80,6 +95,7 @@ class LockActivity : ComponentActivity(), View.OnClickListener {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         setContentView(R.layout.activity_lock)
+        applyThemeToKeypad()
 
         val lockRoot = findViewById<View>(R.id.lockRoot)
         ViewCompat.setOnApplyWindowInsetsListener(lockRoot) { view, insets ->
@@ -220,9 +236,96 @@ class LockActivity : ComponentActivity(), View.OnClickListener {
 
     private fun updateDots() {
         pinDots.forEachIndexed { index, dot ->
-            dot.setBackgroundResource(
-                if (index < buffer.length) R.drawable.pin_dot_filled
-                else R.drawable.pin_dot_empty
+            val filled = index < buffer.length
+            dot.background = if (lockPalette.glass) {
+                GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    if (filled) intArrayOf(android.graphics.Color.WHITE, lockPalette.accent.toArgb())
+                    else intArrayOf(android.graphics.Color.argb(28, 255, 255, 255), android.graphics.Color.argb(18, 255, 255, 255))
+                ).apply {
+                    shape = GradientDrawable.OVAL
+                    setStroke((resources.displayMetrics.density).toInt().coerceAtLeast(1), android.graphics.Color.argb(if (filled) 210 else 80, 255, 255, 255))
+                }
+            } else {
+                GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(if (filled) lockPalette.accent.toArgb() else lockPalette.accent.copy(alpha = 0.28f).toArgb())
+                }
+            }
+        }
+    }
+
+    private fun applyThemeToKeypad() {
+        val appearance = AppThemePreferences.appearance(this)
+        val lightMode = appearance == com.main.apt.ui.AppAppearance.LIGHT
+        lockPalette = resolveAppPalette(AppThemePreferences.theme(this), appearance)
+        lockTypeface = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            ResourcesCompat.getFont(this, R.font.dm_sans_variable)
+        } else {
+            Typeface.create("sans-serif", Typeface.NORMAL)
+        }
+
+        findViewById<View>(R.id.lockRoot).background = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            lockPalette.backdrop.map { it.toArgb() }.toIntArray()
+        )
+        val ambient = findViewById<GlassAmbientView>(R.id.glassAmbient)
+        if (lockPalette.glass) ambient.start(lockPalette.accent.toArgb()) else ambient.stop()
+        findViewById<TextView>(R.id.textClock).apply {
+            if (lockPalette.glass) {
+                setTextColor(android.graphics.Color.WHITE)
+                paint.shader = LinearGradient(
+                    0f, 0f, 0f, textSize,
+                    android.graphics.Color.WHITE, lockPalette.accent.toArgb(), Shader.TileMode.CLAMP
+                )
+                setShadowLayer(12f * resources.displayMetrics.density, 0f, 3f * resources.displayMetrics.density, lockPalette.accent.copy(alpha = .28f).toArgb())
+            } else {
+                paint.shader = null
+                setShadowLayer(0f, 0f, 0f, android.graphics.Color.TRANSPARENT)
+                setTextColor(lockPalette.accent.toArgb())
+            }
+            typeface = lockTypeface?.let { Typeface.create(it, if (lockPalette.glass) Typeface.NORMAL else Typeface.BOLD) }
+        }
+        findViewById<TextView>(R.id.tvDate).apply {
+            setTextColor(lockPalette.secondary.toArgb())
+            typeface = lockTypeface?.let { Typeface.create(it, Typeface.create("sans-serif-medium", Typeface.NORMAL).style) }
+        }
+        WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightNavigationBars = lightMode
+
+        val pressedColor = lockPalette.accent.copy(alpha = if (lockPalette.glass) .34f else .32f).toArgb()
+        val inset = (8 * resources.displayMetrics.density).toInt()
+        val radius = (if (lockPalette.glass) 26f else 22f) * resources.displayMetrics.density
+        val grid = findViewById<GridLayout>(R.id.keypadGrid)
+        for (index in 0 until grid.childCount) {
+            val key = grid.getChildAt(index) as? TextView ?: continue
+            key.setTextColor(if (lockPalette.glass) lockPalette.primary.toArgb() else lockPalette.accent.toArgb())
+            key.typeface = lockTypeface?.let { Typeface.create(it, if (lockPalette.glass) Typeface.NORMAL else Typeface.BOLD) }
+            if (lockPalette.glass) key.setShadowLayer(8f * resources.displayMetrics.density, 0f, 2f * resources.displayMetrics.density, lockPalette.accent.copy(alpha = .22f).toArgb())
+            else key.setShadowLayer(0f, 0f, 0f, android.graphics.Color.TRANSPARENT)
+            key.backgroundTintList = null
+            val fill = when {
+                lockPalette.monochrome -> intArrayOf(lockPalette.surface.toArgb(), lockPalette.elevated.toArgb())
+                lockPalette.glass -> intArrayOf(
+                    android.graphics.Color.argb(41, 255, 255, 255),
+                    lockPalette.accent.copy(alpha = .06f).toArgb(),
+                    android.graphics.Color.argb(10, 255, 255, 255)
+                )
+                else -> intArrayOf(lockPalette.accent.copy(alpha = .10f).toArgb(), lockPalette.accent.copy(alpha = .20f).toArgb())
+            }
+            val keyShape = GradientDrawable(GradientDrawable.Orientation.TL_BR, fill).apply {
+                cornerRadius = radius
+                val rim = if (lockPalette.glass) android.graphics.Color.argb(125, 235, 251, 255) else lockPalette.accent.copy(alpha = .42f).toArgb()
+                setStroke((1 * resources.displayMetrics.density).toInt().coerceAtLeast(1), rim)
+            }
+            val rippleMask = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = radius
+                setColor(android.graphics.Color.WHITE)
+            }
+            key.background = android.graphics.drawable.RippleDrawable(
+                ColorStateList.valueOf(pressedColor),
+                InsetDrawable(keyShape, inset),
+                InsetDrawable(rippleMask, inset)
             )
         }
     }
@@ -477,6 +580,7 @@ class LockActivity : ComponentActivity(), View.OnClickListener {
     }
 
     override fun onDestroy() {
+        runCatching { findViewById<GlassAmbientView>(R.id.glassAmbient).stop() }
         try {
             OverlayLocker.hide(this)
         } catch (_: Exception) {

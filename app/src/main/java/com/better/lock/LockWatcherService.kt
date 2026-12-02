@@ -19,7 +19,9 @@ import android.view.Display
 import android.os.PowerManager
 import android.app.KeyguardManager
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import android.provider.Settings
+import com.main.apt.MainActivity
 
 class LockWatcherService : Service() {
     private val channelId = "betterlock_watcher"
@@ -256,11 +258,7 @@ class LockWatcherService : Service() {
             addAction(Intent.ACTION_SCREEN_ON)
             addAction(Intent.ACTION_SCREEN_OFF)
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(receiver, f, Context.RECEIVER_NOT_EXPORTED)
-        } else {
-            registerReceiver(receiver, f)
-        }
+        ContextCompat.registerReceiver(this, receiver, f, ContextCompat.RECEIVER_NOT_EXPORTED)
         Prefs.appendEventLog(this, "[svc] Receiver registered")
 
         // Register display listener to reliably detect screen state changes
@@ -376,15 +374,15 @@ class LockWatcherService : Service() {
         val km = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
         val notifEnabled = NotificationManagerCompat.from(this).areNotificationsEnabled()
         val pmgr = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val watcherCh = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) pmgr.getNotificationChannel(channelId) else null
-        val alertCh = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) pmgr.getNotificationChannel("betterlock_alert") else null
+        val watcherImportance = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) pmgr.getNotificationChannel(channelId)?.importance ?: -1 else -1
+        val alertImportance = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) pmgr.getNotificationChannel("betterlock_alert")?.importance ?: -1 else -1
         val overlayPerm = try { Settings.canDrawOverlays(this) } catch (_: Exception) { false }
         val ignoring = pm.isIgnoringBatteryOptimizations(packageName)
         val line = buildString {
             append("[svc] $tag: sdk=${Build.VERSION.SDK_INT}, manuf=${Build.MANUFACTURER}, model=${Build.MODEL}")
             append(", notifEnabled=$notifEnabled")
-            append(", watcherCh=${watcherCh?.importance ?: -1}")
-            append(", alertCh=${alertCh?.importance ?: -1}")
+            append(", watcherCh=$watcherImportance")
+            append(", alertCh=$alertImportance")
             append(", overlayPerm=$overlayPerm")
             append(", ignoreBattOpt=$ignoring")
             append(", interactive=${pm.isInteractive}, keyguardLocked=${km.isKeyguardLocked}")

@@ -1,29 +1,4 @@
 <resources>
     <string name="app_name">Better Lock</string>
-    <string name="header_security">SECURITY</string>
-    <string name="header_title">Better Lock</string>
-    <string name="toggle_title">Better lock</string>
-    <string name="toggle_off">Off</string>
-    <string name="toggle_on">On</string>
-    <string name="set_new_password">SET NEW PASSWORD</string>
-    <string name="hint_new_password">New password</string>
-    <string name="hint_confirm_password">Confirm password</string>
-    <string name="save_password">SAVE PASSWORD</string>
-    <string name="click_for_support">CLICK FOR SUPPORT</string>
-    <string name="instagram_username">onlyifyoubemygf</string>
-    <string name="instagram_dm_url">https://ig.me/m/onlyifyoubemygf</string>
-    <string name="toast_lock_enabled">Better Lock enabled</string>
-    <string name="toast_lock_disabled">Better Lock disabled</string>
-    <string name="pin_hint_dots">••••</string>
-    <string name="pin_must_be_4_digits">PIN must be exactly 4 digits</string>
-    <string name="pin_digits_only">PIN can only contain numbers 0–9</string>
-    <string name="pin_mismatch">PINs do not match</string>
-    <string name="pin_saved">PIN saved</string>
-    <string name="grant_permissions_to_enable">Allow all permissions to turn on Better Lock</string>
-    <string name="permission_overlay_required">Allow Display over other apps so the second lock can appear full screen</string>
-    <string name="permission_notifications_required">Allow notifications so Better Lock can run in the background</string>
-    <string name="permission_camera_required">Allow camera to capture intruder photos</string>
-    <string name="install_instagram_support">Install Instagram to contact support</string>
-    <string name="support_link_failed">Could not open support link</string>
-    <string name="enable_device_admin_lock">Turn on device admin so Better Lock can lock the phone when someone tries to leave</string>
+    <string name="enable_device_admin_lock">Turn on device admin so Better Lock can lock the phone when someone tries to leave.</string>
 </resources>
